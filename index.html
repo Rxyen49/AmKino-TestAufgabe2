@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Filme &amp; Serien · AmKino</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+<main>
+    <header>
+        <div class="marke">
+            <svg width="35" height="32" viewBox="0 0 35 32" fill="currentColor" aria-hidden="true">
+                <g transform="rotate(-10 17 16)">
+                    <path d="M2 5Q2 3 4 3H31Q33 3 33 5V12a4 4 0 0 0 0 8V27Q33 29 31 29H4Q2 29 2 27V20a4 4 0 0 0 0-8Z"/>
+                    <path d="M14 9.5V22.5L24 16Z" fill="#fff"/>
+                </g>
+            </svg>
+            AmKino
+        </div>
+        <h1><span id="ansicht">Filme &amp; Serien</span><span>.</span></h1>
+        <img src="/kino.svg" alt="">
+    </header>
+
+    <form role="search">
+        <label class="suche">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="7.5"/>
+                <path d="m16 16 5 5" stroke-linecap="round"/>
+            </svg>
+            <input type="search" aria-label="Titel suchen" placeholder="Titel suchen …" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="filter" role="radiogroup" aria-label="Art">
+            <label><input type="radio" name="art" value="" checked>Alle</label>
+            <label><input type="radio" name="art" value="film">Filme</label>
+            <label><input type="radio" name="art" value="serie">Serien</label>
+        </div>
+        <button id="watchlist" class="listenknopf" type="button" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z"/>
+            </svg>
+            Watchlist <span aria-hidden="true">0</span>
+        </button>
+        <button id="gesehen" class="listenknopf" type="button" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+            </svg>
+            Gesehen <span aria-hidden="true">0</span>
+        </button>
+        <output></output>
+    </form>
+    <p id="fehler" role="alert" hidden>Die Watchlist konnte nicht gespeichert werden. Bitte erneut versuchen.</p>
+
+    <section aria-label="Titelliste">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col" aria-sort="ascending"><button>Titel</button></th>
+                    <th scope="col">Art</th>
+                    <th scope="col"><button>Jahr</button></th>
+                    <th scope="col">Genres</th>
+                    <th scope="col"><button>Laufzeit</button></th>
+                    <th scope="col" class="status">Gesehen</th>
+                    <th scope="col"><button>Bewertung</button></th>
+                </tr>
+            </thead>
+            <tbody><!-- TITEL --></tbody>
+        </table>
+        <div id="leer" hidden>
+            <p>Keine passenden Titel gefunden.</p>
+            <button type="button">Filter zurücksetzen</button>
+        </div>
+    </section>
+</main>
+<script>
+    const formular = document.querySelector("form");
+    const suche = formular.querySelector("input[type=search]");
+    const liste = document.querySelector("tbody");
+    const zeilen = Array.from(liste.rows);
+    const leer = document.querySelector("#leer");
+    const watchlist = document.querySelector("#watchlist");
+    const gesehen = document.querySelector("#gesehen");
+    const fehler = document.querySelector("#fehler");
+    let ansicht = "katalog";
+
+    // Namen ohne Großschreibung und Akzente vergleichen, z. B. Amélie und Amelie.
+    function normalisieren(text) {
+        return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+    }
+
+    function filtern() {
+        const begriff = normalisieren(suche.value.trim());
+        const art = formular.elements.art.value;
+        let anzahl = 0;
+        let gemerkt = 0;
+        let angesehen = 0;
+        for (const zeile of zeilen) {
+            const name = normalisieren(zeile.cells[0].textContent.trim());
+            const markiert = zeile.querySelector("[name=watchlist]").checked;
+            const fertig = markiert && zeile.querySelector("[name=gesehen]").checked;
+            if (markiert) gemerkt++;
+            if (fertig) angesehen++;
+            zeile.hidden = !name.includes(begriff) || (art !== "" && zeile.dataset.art !== art)
+                || (ansicht === "watchlist" && !markiert)
+                || (ansicht === "gesehen" && !fertig);
+            if (!zeile.hidden) anzahl++;
+        }
+        watchlist.querySelector("span").textContent = gemerkt;
+        gesehen.querySelector("span").textContent = angesehen;
+        formular.querySelector("output").value = anzahl + " Titel";
+        const meldung = leer.querySelector("p");
+        const aktion = leer.querySelector("button");
+        if (ansicht === "watchlist" && !gemerkt) {
+            meldung.textContent = "Deine Watchlist ist leer. Setze einen Haken vor einem Titel, um ihn hinzuzufügen.";
+            aktion.textContent = "Alle Titel anzeigen";
+            aktion.onclick = () => ansichtWechseln("katalog");
+        } else if (ansicht === "gesehen" && !angesehen) {
+            meldung.textContent = "Noch nichts als gesehen markiert. Setze dafür in der Watchlist den grünen Haken.";
+            aktion.textContent = "Zur Watchlist";
+            aktion.onclick = () => ansichtWechseln("watchlist");
+        } else {
+            meldung.textContent = "Keine passenden Titel gefunden.";
+            aktion.textContent = "Filter zurücksetzen";
+            aktion.onclick = () => {
+                ansichtWechseln(ansicht);
+                suche.focus();
+            };
+        }
+        leer.hidden = anzahl !== 0;
+    }
+
+    function ansichtWechseln(neu, art = "") {
+        ansicht = neu;
+        const titel = {katalog: "Filme & Serien", watchlist: "Watchlist", gesehen: "Gesehen"};
+        document.querySelector("#ansicht").textContent = titel[neu];
+        document.title = titel[neu] + " · AmKino";
+        liste.closest("table").classList.toggle("mit-status", neu !== "katalog");
+        for (const knopf of [watchlist, gesehen]) {
+            knopf.setAttribute("aria-pressed", String(neu === knopf.id));
+        }
+        for (const filter of formular.elements.art) {
+            filter.checked = neu === "katalog" && filter.value === art;
+        }
+        suche.value = "";
+        filtern();
+    }
+
+    for (const knopf of [watchlist, gesehen]) {
+        knopf.onclick = () => ansichtWechseln(ansicht === knopf.id ? "katalog" : knopf.id);
+    }
+    formular.addEventListener("input", event => {
+        if (ansicht !== "katalog" && event.target.name === "art") ansichtWechseln("katalog", event.target.value);
+        else filtern();
+    });
+    formular.addEventListener("submit", event => event.preventDefault());
+
+    // Bei einem Speicherfehler den ursprünglichen Haken wiederherstellen.
+    liste.addEventListener("change", async event => {
+        const feld = event.target;
+        const felder = feld.closest("tr").querySelectorAll("input");
+        felder.forEach(input => input.disabled = true);
+        fehler.hidden = true;
+        try {
+            const antwort = await fetch("/" + feld.name + "/" + feld.value, {
+                method: feld.checked ? "PUT" : "DELETE"
+            });
+            if (!antwort.ok) throw new Error(antwort.statusText);
+            if (feld.name === "watchlist" && !feld.checked) {
+                feld.closest("tr").querySelector("[name=gesehen]").checked = false;
+            }
+        } catch {
+            feld.checked = !feld.checked;
+            fehler.hidden = false;
+        } finally {
+            felder.forEach(input => input.disabled = false);
+            filtern();
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "/" && document.activeElement !== suche && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            suche.focus();
+        }
+    });
+
+    // Ein Klick auf eine Spaltenüberschrift wechselt die Sortierrichtung.
+    const vergleich = new Intl.Collator("de", {numeric: true, sensitivity: "base"});
+    document.querySelectorAll("thead button").forEach(button => {
+        button.onclick = () => {
+            const spalte = button.parentElement;
+            const index = spalte.cellIndex;
+            const aufsteigend = spalte.getAttribute("aria-sort") !== "ascending";
+            document.querySelector("[aria-sort]").removeAttribute("aria-sort");
+            spalte.setAttribute("aria-sort", aufsteigend ? "ascending" : "descending");
+            zeilen.sort((a, b) => {
+                const x = a.cells[index].textContent.trim();
+                const y = b.cells[index].textContent.trim();
+                if (x === "–" || y === "–") return (x === "–") - (y === "–");
+                return vergleich.compare(x, y) * (aufsteigend ? 1 : -1);
+            });
+            liste.append(...zeilen);
+        };
+    });
+    filtern();
+</script>
+</body>
+</html>

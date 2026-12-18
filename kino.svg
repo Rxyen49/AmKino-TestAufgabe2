@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 190">
+  <ellipse cx="153" cy="170" rx="125" ry="9" fill="#eae4d9"/>
+  <g stroke="#272320" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <g id="pop">
+        <path fill="#ffe2a0" d="M-9 4C-19 1-15-11-6-9C-5-19 9-17 9-7C19-7 19 7 9 7C7 17-9 14-9 4Z"/>
+        <path fill="#fff5da" d="M-10 2Q-15-6-5-7Q-1-15 5-9Q8-6 6-2Q1-5-1 0Q-7-3-10 2Z" stroke="none"/>
+        <path fill="none" stroke-width="2" d="M-5 4Q-4-1 1 1Q1-4 5-4"/>
+      </g>
+    </defs>
+    <g transform="rotate(-10 130 100)">
+      <use href="#pop" x="85" y="58"/>
+      <use href="#pop" x="102" y="44"/>
+      <use href="#pop" x="125" y="34"/>
+      <use href="#pop" x="147" y="43"/>
+      <use href="#pop" x="167" y="49"/>
+      <use href="#pop" x="180" y="63"/>
+      <use href="#pop" x="116" y="56"/>
+      <use href="#pop" x="147" y="60"/>
+      <path fill="#fff9e9" d="M69 66H193L174 163Q132 171 88 163Z"/>
+      <path fill="#f4523b" stroke="none" d="M71 68H88L102 164L89 162ZM104 68H121L124 166L115 165ZM139 68H156L147 165L136 166ZM173 68H191L173 162L160 164Z"/>
+      <path fill="#fffaf0" d="M67 61Q130 56 195 61L194 72Q130 68 68 72Z"/>
+      <path fill="none" d="M88 157Q131 164 174 157"/>
+    </g>
+    <g transform="rotate(10 205 136)">
+      <path fill="#272320" d="M135 124L202 83Q211 77 219 83L226 91L220 96L211 91L156 130ZM253 123L283 98Q290 92 296 101L299 111L292 113L288 106L270 136Z"/>
+      <path fill="#fff9e9" d="M126 116Q192 108 204 117Q230 109 277 116L271 154Q269 164 260 164H225Q215 164 212 154L206 137Q202 130 198 137L192 154Q189 164 180 164H144Q134 164 132 153Z"/>
+      <path fill="#f0523b" d="M137 124Q166 120 192 124L184 151Q183 155 178 155H146Q142 155 142 151Z"/>
+      <path fill="#69bad6" d="M214 124Q237 120 266 124L262 151Q261 155 257 155H227Q222 155 221 151Z"/>
+      <path fill="none" stroke="#fff9e9" stroke-width="3.5" d="M148 140L158 129M156 144L163 136M227 140L237 129M235 144L242 136"/>
+    </g>
+    <use href="#pop" transform="translate(52 146) rotate(-30) scale(.83)"/>
+    <use href="#pop" transform="translate(215 35) rotate(31) scale(.72)"/>
+    <path fill="none" d="M32 79L48 88M45 61L56 75M25 101L40 100M240 65L254 57M230 55L236 45"/>
+    <path fill="#ffc352" d="M75 15Q76 26 86 27Q76 28 75 39Q73 28 64 27Q73 26 75 15ZM267 65Q269 78 280 79Q268 81 267 92Q265 81 255 79Q265 77 267 65Z" stroke-width="2.4"/>
+  </g>
+</svg>
